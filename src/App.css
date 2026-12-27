@@ -21,3 +21,33 @@
   padding: 10px;
   border-radius: 8px;
 }
+
+.main-content{
+  display: flex;
+  background-color: beige;
+  height: calc( 100vh - 60px);
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.left-side{
+  background-color: red;
+  border-radius: 8px;
+  box-sizing: border-box;
+  
+  padding: 10px;
+  
+  
+  height: 90%;
+  width: 48%;
+}
+.right-side{
+  background-color: green;
+  border-radius: 8px;
+  box-sizing: border-box;
+
+  padding: 10px;
+
+  height: 90%;
+  width: 48%;
+}
