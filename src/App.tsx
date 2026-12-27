@@ -6,22 +6,15 @@ function App() {
   
   const QRValueRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("qr-code-tool");
-  const [qrSize, setQRSize] = useState(200);
-  const [backgroundColor, setBackgroundColor] = useState("#ffffff");
-  const [fgColor, setFgColor] = useState("#000000")
-  
-
-  
-
-
-  // 1) data to store
-  // 2) logo to add
-  // 3) background coolor
-  // 4) 
+  const [qrSize, setQRSize] = useState(200); // range should be 200 to 400
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement>){
     setValue(e.target.value);
   }
+  function handleSizeChange(e: ChangeEvent<HTMLInputElement>){
+    setQRSize(Number(e.target.value));
+  }
+
   return (
     <>
       <div className="app">
@@ -30,16 +23,26 @@ function App() {
         </div>
         <div className="main-content">
           <div className="left-side">
-            <div className="controls">
-              <input type="text" className='input-value' ref={QRValueRef} placeholder='input value to store into QRC' onChange={handleInputChange} />
+            <div className="input-controls">
+              <label htmlFor="qr-code-data">Data: </label>
+              <input type="text" id='qr-code-data' className='qr-code-input-value' ref={QRValueRef} onChange={handleInputChange} />
+            </div>
+            <div className="input-controls">
+              <label htmlFor="qr-code-size">Size: {qrSize}px</label>
+              <input type="range" id='qr-code-size' min={200} max={400} step={5} value={qrSize} onChange={handleSizeChange} />
             </div>
           </div>
           <div className="right-side">
             <div className='realqrcode'>
-              <QRCodeSVG value={value} bgColor={backgroundColor} fgColor={fgColor} size={qrSize}/>,
+              <QRCodeSVG value={value} bgColor="#ffffff" fgColor="#000000" size={qrSize}/>
+            </div>
+            <div className="controls downloadBtns">
+              <button className='download-qr-btn'>PNG</button>
+              <button className='download-qr-btn'>JPG</button>
+              <button className='download-qr-btn'>Text</button>
+              <button className='download-qr-btn'>SVG</button>
             </div>
           </div>
-            {/* <button onClick={downloadQR}>Download QR Code</button> */}
         </div>
       </div>
       
