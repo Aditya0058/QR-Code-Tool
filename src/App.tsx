@@ -4,7 +4,6 @@ import './App.css'
 
 function App() {
   
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const QRValueRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("qr-code-tool");
   const [qrSize, setQRSize] = useState(200);
@@ -13,16 +12,6 @@ function App() {
   
 
   
-  // setColorForModes();
-  // const downloadQR = () => { 
-  //   const canvas = canvasRef.current;
-  //   if (!canvas) return;
-  //   const url = canvas.toDataURL('image/png');
-  //   const link = document.createElement('a');
-  //   link.href = url;
-  //   link.download = 'qrcode.png';
-  //   link.click();
-  // }
 
 
   // 1) data to store
@@ -36,16 +25,19 @@ function App() {
   return (
     <>
       <div className="app">
-        <div className="top-bar">
+        <div className="top-bar"> 
           <h1>QR Code Generator</h1>
         </div>
         <div className="main-content">
-          <div className="controls">
-            <input type="text" className='input-value' ref={QRValueRef} placeholder='input value to store into QRC' onChange={handleInputChange} />
+          <div className="left-side">
+            <div className="controls">
+              <input type="text" className='input-value' ref={QRValueRef} placeholder='input value to store into QRC' onChange={handleInputChange} />
+            </div>
           </div>
-          <div className='realqrcode'>
-            {/* <QRCodeCanvas ref={canvasRef} value="https://youtube.com" size={256} /> */}
-            <QRCodeSVG value={value} bgColor={backgroundColor} fgColor={fgColor} size={qrSize}/>,
+          <div className="right-side">
+            <div className='realqrcode'>
+              <QRCodeSVG value={value} bgColor={backgroundColor} fgColor={fgColor} size={qrSize}/>,
+            </div>
           </div>
             {/* <button onClick={downloadQR}>Download QR Code</button> */}
         </div>
