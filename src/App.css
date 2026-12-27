@@ -14,3 +14,10 @@
 .top-bar h1 {
   font-family: "Short Stack";
 }
+.realqrcode{
+  background-color: white;
+  width: fit-content;
+  height: fit-content;
+  padding: 10px;
+  border-radius: 8px;
+}
