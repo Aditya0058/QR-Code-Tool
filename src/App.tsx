@@ -94,10 +94,8 @@ function downloadASCII() {
     qr.make();
 
     const count = qr.getModuleCount();
-    const quiet = 4; // standard quiet zone (in modules)
     const total = count + quiet * 2;
 
-    // Helper that returns true for dark modules, including the quiet zone
     const isDark = (row: number, col: number) => {
       const r = row - quiet;
       const c = col - quiet;
