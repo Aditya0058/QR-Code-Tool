@@ -56,7 +56,7 @@ function App() {
     if(!svgElement) return;
 
     const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(svgElement);
+    const svgString = serializer.serializeToString(svgElement); 
     const svgBlob = new Blob([svgString], {type : 'image/svg+xml;charset=utf-8'});
     const url = URL.createObjectURL(svgBlob);
 
@@ -89,48 +89,46 @@ function App() {
     img.src = url;
   }
 function downloadASCII() {
-    const qr = qrcode(0, 'L');
-    qr.addData(value);
-    qr.make();
+  const qr = qrcode(0, 'L');
+  qr.addData(value);
+  qr.make();
 
-    const count = qr.getModuleCount();
-    const total = count + quiet * 2;
+  const count = qr.getModuleCount();
+  const quiet = 4; // 
+  const total = count + quiet * 2;
 
-    const isDark = (row: number, col: number) => {
-      const r = row - quiet;
-      const c = col - quiet;
-      if (r < 0 || r >= count || c < 0 || c >= count) return false;
-      return qr.isDark(r, c);
-    };
+  const isDark = (row: number, col: number) => {
+    const r = row - quiet;
+    const c = col - quiet;
+    if (r < 0 || r >= count || c < 0 || c >= count) return false;
+    return qr.isDark(r, c);
+  };
 
-    let ascii = '';
-    for (let row = 0; row < total; row += 2) {
-      let line = '';
-      for (let col = 0; col < total; col++) {
-        const top = isDark(row, col);
-        const bottom = isDark(row + 1, col);
-        if (top && bottom) line += '█';
-        else if (top) line += '▀';
-        else if (bottom) line += '▄';
-        else line += ' ';
-      }
-      ascii += line + '\n';
+  let ascii = '';
+  for (let row = 0; row < total; row += 2) {
+    let line = '';
+    for (let col = 0; col < total; col++) {
+      const top = isDark(row, col);
+      const bottom = isDark(row + 1, col);
+      if (top && bottom) line += '█';
+      else if (top) line += '▀';
+      else if (bottom) line += '▄';
+      else line += ' ';
     }
-
-    const blob = new Blob([ascii], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'qrcode.txt';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);\
-
-
-
+    ascii += line + '\n';
   }
+
+  const blob = new Blob([ascii], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'qrcode.txt';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
   const imageSettings = logo
     ? {
         src: logo, 
@@ -182,7 +180,7 @@ function downloadASCII() {
             <div className="controls downloadBtns">
               <button className='download-qr-btn'onClick={() => downloadImage('png')}>PNG</button>
               <button className='download-qr-btn'onClick={() => downloadImage('jpeg')} >JPG</button>
-              <button className='download-qr-btn'>ASCII</button>
+              <button className='download-qr-btn'onClick={downloadASCII}>ASCII</button>
               <button className='download-qr-btn' onClick={downloadSVG}>SVG</button>
             </div>
           </div>
