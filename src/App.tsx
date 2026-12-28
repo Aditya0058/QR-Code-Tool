@@ -105,11 +105,6 @@ function downloadASCII() {
       return qr.isDark(r, c);
     };
 
-    // Encode two rows per text line using half-block characters:
-    //   █  = both rows dark
-    //   ▀  = top dark, bottom light
-    //   ▄  = top light, bottom dark
-    //   ' ' = both light
     let ascii = '';
     for (let row = 0; row < total; row += 2) {
       let line = '';
