@@ -24,6 +24,10 @@ function App() {
   const [wifiSsid, setWifiSsid] = useState('');
   const [wifiEncryption, setWifiEncryption] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');
   const [wifiHidden, setWifiHidden] = useState(false);
+  const [emailTo, setEmailTo] = useState("");
+  const [emailSubject, setemailSubject] = useState('');
+  const [emailBody, setEmailBody] = useState("");
+
 
   const QRValueRef = useRef<HTMLInputElement>(null);
   const qrCodeRef = useRef<SVGSVGElement>(null);
@@ -228,9 +232,22 @@ function App() {
                 </>
               )}
 
-              {/* {contentType === "email" && (
-
-              )} */}
+              {contentType === "email" && (
+                <>
+                  <div className="input-controls">
+                    <label htmlFor="email-to">To</label>
+                    <input type="email" id='email-to' className='qr-code-input-value' placeholder='name@example.com' value={emailTo} onChange={(e) => {setEmailTo(e.target.value)}}/>
+                  </div>
+                  <div className="input-controls">
+                    <label htmlFor="email-subject">Subject</label>
+                    <input type="text" id="email-subject" className='qr-code-input-value' value={emailSubject} onChange={(e) => {setemailSubject(e.target.value)}} />
+                  </div>
+                  <div className="input-controls">
+                    <label htmlFor="email-body">Body</label>
+                    <textarea id="email-body" className='qr-code-input-value' value={emailBody} onChange={(e) => setEmailBody(e.target.value)} rows={2}></textarea>
+                  </div>
+                </>
+              )}
 
             </div>
             <div className="input-controls">
