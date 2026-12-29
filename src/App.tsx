@@ -29,18 +29,15 @@ function App() {
   const [emailBody, setEmailBody] = useState("");
   const [smsNumber, setSmsNumber] = useState("");
   const [smsMessage, setSmsMessage] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
 
 
 
-  const QRValueRef = useRef<HTMLInputElement>(null);
   const qrCodeRef = useRef<SVGSVGElement>(null);
   const [value, setValue] = useState("qr-code-tool");
   const [qrSize, setQRSize] = useState(200); // range should be 200 to 400
   const [logo, setLogo] = useState<string | null>(null);
 
-  function handleInputChange(e: ChangeEvent<HTMLInputElement>) {
-    setValue(e.target.value);
-  }
   function handleSizeChange(e: ChangeEvent<HTMLInputElement>) {
     setQRSize(Number(e.target.value));
   }
@@ -196,7 +193,7 @@ function App() {
                     id='qr-code-data'
                     className='qr-code-input-value'
                     value={value}
-                    onChange={(e) =>  setValue(e.target.value) }
+                    onChange={(e) => setValue(e.target.value)}
                   />
                 </div>
               )}
@@ -239,7 +236,7 @@ function App() {
                 <>
                   <div className="input-controls">
                     <label htmlFor="email-to">To</label>
-                    <input type="email" id='email-to' className='qr-code-input-value' placeholder='name@example.com' value={emailTo} onChange={(e) => setEmailTo(e.target.value)}/>
+                    <input type="email" id='email-to' className='qr-code-input-value' placeholder='name@example.com' value={emailTo} onChange={(e) => setEmailTo(e.target.value)} />
                   </div>
                   <div className="input-controls">
                     <label htmlFor="email-subject">Subject</label>
@@ -263,11 +260,19 @@ function App() {
                   </div>
                 </>
               )}
+
+              {contentType === "phone" && (
+                <>
+                  <div className="input-controls">
+                    <label htmlFor="phone-number">Phone number</label>
+                    <input type="tel" id="phone-number" className="qr-code-input-value"
+                      placeholder="+1234567890" value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)} />
+                  </div>
+                </>
+              )}
             </div>
-            <div className="input-controls">
-              <label htmlFor="qr-code-data">Data to encode: </label>
-              <input type="text" id='qr-code-data' className='qr-code-input-value' ref={QRValueRef} onChange={handleInputChange} />
-            </div>
+            
             <div className="input-controls">
               <label htmlFor="qr-code-size">Size: {qrSize}px</label>
               <input type="range" id='qr-code-size' min={200} max={400} step={5} value={qrSize} onChange={handleSizeChange} />
