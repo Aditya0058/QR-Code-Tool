@@ -1,44 +1,64 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { QRCodeSVG} from 'qrcode.react';
+import { QRCodeSVG } from 'qrcode.react';
 import qrcode from 'qrcode-generator';
 import './App.css';
 
+type ContentType = 'text' | 'wifi' | 'email' | 'sms' | 'phone';
+
+const contentTabs: { key: ContentType, label: string }[] = [
+  { key: 'text', label: "Text/URL" },
+  { key: 'wifi', label: "WiFi" },
+  { key: 'email', label: "Email" },
+  { key: 'sms', label: "SMS" },
+  { key: 'phone', label: "Phone" },
+];
+
+
+
 function App() {
-  
+
+
+  // content state below
+  const [contentType, setContentType] = useState<ContentType>("text");
+  const [wifiPassword, setWifiPassword] = useState('');
+  const [wifiSsid, setWifiSsid] = useState('');
+  const [wifiEncryption, setWifiEncryption] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');
+  const [wifiHidden, setWifiHidden] = useState(false);
+
   const QRValueRef = useRef<HTMLInputElement>(null);
   const qrCodeRef = useRef<SVGSVGElement>(null);
   const [value, setValue] = useState("qr-code-tool");
   const [qrSize, setQRSize] = useState(200); // range should be 200 to 400
-  const [logo, setLogo] = useState<string | null>(null); 
+  const [logo, setLogo] = useState<string | null>(null);
 
-  function handleInputChange(e: ChangeEvent<HTMLInputElement>){
+  function handleInputChange(e: ChangeEvent<HTMLInputElement>) {
     setValue(e.target.value);
   }
-  function handleSizeChange(e: ChangeEvent<HTMLInputElement>){
+  function handleSizeChange(e: ChangeEvent<HTMLInputElement>) {
     setQRSize(Number(e.target.value));
   }
 
-  function handleLogoChange(e: ChangeEvent<HTMLInputElement>){
+  function handleLogoChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if(!file) return;
+    if (!file) return;
     const reader = new FileReader();
     reader.onload = () => setLogo(reader.result as string);
     reader.readAsDataURL(file);
   }
 
-  function removeLogo(){
+  function removeLogo() {
     setLogo(null);
     const input = document.getElementById('qr-code-logo') as HTMLInputElement | null;
-    if(input) input.value = '';
+    if (input) input.value = '';
   }
 
-  function downloadSVG(){
+  function downloadSVG() {
     const svgElement = qrCodeRef.current;
-    if(!svgElement) return;
+    if (!svgElement) return;
 
     const serializer = new XMLSerializer();
     const svgString = serializer.serializeToString(svgElement);
-    const svgBlob =  new Blob([svgString], {type: 'image/svg+xml;charset=utf-8'});
+    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(svgBlob);
 
     const link = document.createElement('a');
@@ -51,13 +71,13 @@ function App() {
 
   }
 
-  function downloadImage(format: 'png' | 'jpeg'){
+  function downloadImage(format: 'png' | 'jpeg') {
     const svgElement = qrCodeRef.current;
-    if(!svgElement) return;
+    if (!svgElement) return;
 
     const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(svgElement); 
-    const svgBlob = new Blob([svgString], {type : 'image/svg+xml;charset=utf-8'});
+    const svgString = serializer.serializeToString(svgElement);
+    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(svgBlob);
 
     const img = new Image();
@@ -67,15 +87,15 @@ function App() {
       canvas.height = qrSize;
       const ctx = canvas.getContext('2d');
 
-      if(ctx) {
-        if(format === 'jpeg'){
+      if (ctx) {
+        if (format === 'jpeg') {
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
-        ctx.drawImage (img, 0, 0, qrSize, qrSize);
+        ctx.drawImage(img, 0, 0, qrSize, qrSize);
 
         const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-        const dataUrl = canvas.toDataURL(mimeType, 0.9); 
+        const dataUrl = canvas.toDataURL(mimeType, 0.9);
 
         const link = document.createElement('a');
         link.href = dataUrl;
@@ -88,63 +108,131 @@ function App() {
     };
     img.src = url;
   }
-function downloadASCII() {
-  const qr = qrcode(0, 'L');
-  qr.addData(value);
-  qr.make();
+  function downloadASCII() {
+    const qr = qrcode(0, 'L');
+    qr.addData(value);
+    qr.make();
 
-  const count = qr.getModuleCount();
-  const quiet = 4; // 
-  const total = count + quiet * 2;
+    const count = qr.getModuleCount();
+    const quiet = 4; // 
+    const total = count + quiet * 2;
 
-  const isDark = (row: number, col: number) => {
-    const r = row - quiet;
-    const c = col - quiet;
-    if (r < 0 || r >= count || c < 0 || c >= count) return false;
-    return qr.isDark(r, c);
-  };
+    const isDark = (row: number, col: number) => {
+      const r = row - quiet;
+      const c = col - quiet;
+      if (r < 0 || r >= count || c < 0 || c >= count) return false;
+      return qr.isDark(r, c);
+    };
 
-  let ascii = '';
-  for (let row = 0; row < total; row += 2) {
-    let line = '';
-    for (let col = 0; col < total; col++) {
-      const top = isDark(row, col);
-      const bottom = isDark(row + 1, col);
-      if (top && bottom) line += '█';
-      else if (top) line += '▀';
-      else if (bottom) line += '▄';
-      else line += ' ';
+    let ascii = '';
+    for (let row = 0; row < total; row += 2) {
+      let line = '';
+      for (let col = 0; col < total; col++) {
+        const top = isDark(row, col);
+        const bottom = isDark(row + 1, col);
+        if (top && bottom) line += '█';
+        else if (top) line += '▀';
+        else if (bottom) line += '▄';
+        else line += ' ';
+      }
+      ascii += line + '\n';
     }
-    ascii += line + '\n';
+
+    const blob = new Blob([ascii], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'qrcode.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
-
-  const blob = new Blob([ascii], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'qrcode.txt';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
   const imageSettings = logo
     ? {
-        src: logo, 
-        height: qrSize * 0.2,
-        width: qrSize * 0.2, 
-        excavate: true,
-      }
+      src: logo,
+      height: qrSize * 0.2,
+      width: qrSize * 0.2,
+      excavate: true,
+    }
     : undefined;
   return (
     <>
       <div className="app">
-        <div className="top-bar"> 
+        <div className="top-bar">
           <h1>QR Code Generator</h1>
         </div>
         <div className="main-content">
           <div className="left-side">
+            {/* Content  */}
+            <div className="section">
+              <h2 className="section-title">Content</h2>
+              <div className="content-tabs">
+                {contentTabs.map((t) => (
+                  <button
+                    key={t.key}
+                    type='button'
+                    className={`content-tab ${contentType === t.key ? 'active' : ''}`}
+                    onClick={() => { setContentType(t.key) }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {contentType === "text" && (
+                <div className="input-control">
+                  <label htmlFor="qr-code-data"> Data to encode</label>
+                  <input
+                    type="text"
+                    id='qr-code-data'
+                    className='qr-code-input-value'
+                    value={value}
+                    onChange={(e) => { setValue(e.target.value) }}
+                  />
+                </div>
+              )}
+
+              {contentType === "wifi" && (
+                <>
+                  <div className="input-controls">
+                    <label htmlFor="wifi-ssid">Network name (SSID)</label>
+                    <input type="text" id="wifi-ssid" className="qr-code-input-value"
+                      value={wifiSsid} onChange={(e) => setWifiSsid(e.target.value)} />
+                  </div>
+                  <div className="input-controls">
+                    <label htmlFor="wifi-password">Password</label>
+                    <input type="password" id="wifi-password" className="qr-code-input-value"
+                      value={wifiPassword} onChange={(e) => setWifiPassword(e.target.value)} />
+                  </div>
+                  <div className="input-row">
+                    <div className="input-controls">
+                      <label htmlFor="wifi-encryption">Encryption</label>
+                      <select id="wifi-encryption" className="qr-code-input-value"
+                        value={wifiEncryption}
+                        onChange={(e) => setWifiEncryption(e.target.value as 'WPA' | 'WEP' | 'nopass')}>
+                        <option value="WPA">WPA / WPA2 / WPA3</option>
+                        <option value="WEP">WEP</option>
+                        <option value="nopass">None (open)</option>
+                      </select>
+                    </div>
+                    <div className="input-controls checkbox-control">
+                      <label className="checkbox-label">
+                        <input type="checkbox" checked={wifiHidden}
+                          onChange={(e) => setWifiHidden(e.target.checked)} />
+                        <span>Hidden network</span>
+                      </label>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* {contentType === "email" && (
+
+              )} */}
+
+            </div>
             <div className="input-controls">
               <label htmlFor="qr-code-data">Data to encode: </label>
               <input type="text" id='qr-code-data' className='qr-code-input-value' ref={QRValueRef} onChange={handleInputChange} />
@@ -155,10 +243,10 @@ function downloadASCII() {
             </div>
             <div className="input-controls">
               <label htmlFor="qr-code-logo"> Logo: </label>
-              <input 
-                type="file" 
+              <input
+                type="file"
                 id='qr-code-logo'
-                accept = "image/*"
+                accept="image/*"
                 onChange={handleLogoChange}
               />
               {logo && (
@@ -168,25 +256,25 @@ function downloadASCII() {
           </div>
           <div className="right-side">
             <div className='realqrcode'>
-              <QRCodeSVG 
-                ref={qrCodeRef} 
-                value={value} 
-                bgColor="#ffffff" 
-                fgColor="#000000" 
+              <QRCodeSVG
+                ref={qrCodeRef}
+                value={value}
+                bgColor="#ffffff"
+                fgColor="#000000"
                 size={qrSize}
                 imageSettings={imageSettings}
               />
             </div>
             <div className="controls downloadBtns">
-              <button className='download-qr-btn'onClick={() => downloadImage('png')}>PNG</button>
-              <button className='download-qr-btn'onClick={() => downloadImage('jpeg')} >JPG</button>
-              <button className='download-qr-btn'onClick={downloadASCII}>ASCII</button>
+              <button className='download-qr-btn' onClick={() => downloadImage('png')}>PNG</button>
+              <button className='download-qr-btn' onClick={() => downloadImage('jpeg')} >JPG</button>
+              <button className='download-qr-btn' onClick={downloadASCII}>ASCII</button>
               <button className='download-qr-btn' onClick={downloadSVG}>SVG</button>
             </div>
           </div>
         </div>
       </div>
-      
+
 
     </>
   )
