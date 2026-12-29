@@ -27,6 +27,9 @@ function App() {
   const [emailTo, setEmailTo] = useState("");
   const [emailSubject, setemailSubject] = useState('');
   const [emailBody, setEmailBody] = useState("");
+  const [smsNumber, setSmsNumber] = useState("");
+  const [smsMessage, setSmsMessage] = useState("");
+
 
 
   const QRValueRef = useRef<HTMLInputElement>(null);
@@ -248,7 +251,14 @@ function App() {
                   </div>
                 </>
               )}
-
+              {contentType === "sms" && (
+                <>
+                  <div className="input-controls">
+                    <label htmlFor="sms-number">Phone Number</label>
+                    <input type="tel" id='sms-number' className='qr-code-input-value' placeholder='+1234567890' value={smsNumber} onChange={(e) => {setSmsNumber(e.target.value)}} />
+                  </div>
+                </>
+              )}
             </div>
             <div className="input-controls">
               <label htmlFor="qr-code-data">Data to encode: </label>
