@@ -196,7 +196,7 @@ function App() {
                     id='qr-code-data'
                     className='qr-code-input-value'
                     value={value}
-                    onChange={(e) => { setValue(e.target.value) }}
+                    onChange={(e) =>  setValue(e.target.value) }
                   />
                 </div>
               )}
@@ -239,11 +239,11 @@ function App() {
                 <>
                   <div className="input-controls">
                     <label htmlFor="email-to">To</label>
-                    <input type="email" id='email-to' className='qr-code-input-value' placeholder='name@example.com' value={emailTo} onChange={(e) => {setEmailTo(e.target.value)}}/>
+                    <input type="email" id='email-to' className='qr-code-input-value' placeholder='name@example.com' value={emailTo} onChange={(e) => setEmailTo(e.target.value)}/>
                   </div>
                   <div className="input-controls">
                     <label htmlFor="email-subject">Subject</label>
-                    <input type="text" id="email-subject" className='qr-code-input-value' value={emailSubject} onChange={(e) => {setemailSubject(e.target.value)}} />
+                    <input type="text" id="email-subject" className='qr-code-input-value' value={emailSubject} onChange={(e) => setemailSubject(e.target.value)} />
                   </div>
                   <div className="input-controls">
                     <label htmlFor="email-body">Body</label>
@@ -255,7 +255,11 @@ function App() {
                 <>
                   <div className="input-controls">
                     <label htmlFor="sms-number">Phone Number</label>
-                    <input type="tel" id='sms-number' className='qr-code-input-value' placeholder='+1234567890' value={smsNumber} onChange={(e) => {setSmsNumber(e.target.value)}} />
+                    <input type="tel" id='sms-number' className='qr-code-input-value' placeholder='+1234567890' value={smsNumber} onChange={(e) => setSmsNumber(e.target.value)} />
+                  </div>
+                  <div className="input-controls">
+                    <label htmlFor="sms-message">Message</label>
+                    <input type="text" value={smsMessage} className='qr-code-input-value' id='sms-message' onChange={(e) => setSmsMessage(e.target.value)} />
                   </div>
                 </>
               )}
