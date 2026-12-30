@@ -111,30 +111,38 @@ function App() {
     URL.revokeObjectURL(url);
   }
 
-  // --- Rasterize the SVG into a canvas (shared by PNG/JPG/copy) ---
-  function svgToCanvas(): Promise<HTMLCanvasElement> {
-    return new Promise((resolve, reject) => {
-      const svgElement = qrCodeRef.current;
-      if (!svgElement) return reject(new Error('No SVG'));
-      const svgString = new XMLSerializer().serializeToString(svgElement);
-      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = qrSize;
-        canvas.height = qrSize;
-        const ctx = canvas.getContext('2d')!;
-        ctx.fillStyle = bgColor;
-        ctx.fillRect(0, 0, qrSize, qrSize);
-        ctx.drawImage(img, 0, 0, qrSize, qrSize);
-        URL.revokeObjectURL(url);
-        resolve(canvas);
-      };
-      img.onerror = reject;
-      img.src = url;
-    });
+async function svgToCanvas(): Promise<HTMLCanvasElement> {
+  const svgElement = qrCodeRef.current;
+  if (!svgElement) throw new Error('No SVG');
+
+  const svgString = new XMLSerializer().serializeToString(svgElement);
+  const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+
+  try {
+    const svgImg = await loadImage(url);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = qrSize;
+    canvas.height = qrSize;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, qrSize, qrSize);
+    ctx.drawImage(svgImg, 0, 0, qrSize, qrSize);
+    
+    if (logo) {
+      const logoImg = await loadImage(logo);
+      const logoDim = (qrSize * logoSize) / 100;
+      const x = (qrSize - logoDim) / 2;
+      const y = (qrSize - logoDim) / 2;
+      ctx.drawImage(logoImg, x, y, logoDim, logoDim);
+    }
+
+    return canvas;
+  } finally {
+    URL.revokeObjectURL(url);
   }
+}
 
   async function downloadImage(format: 'png' | 'jpeg') {
     try {
@@ -145,7 +153,14 @@ function App() {
       console.error(err);
     }
   }
-
+  function loadImage(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Failed to load image'));
+      img.src = src;
+    });
+  }
   // --- ASCII ---
   function downloadASCII() {
     const qr = qrcode(0, errorLevel);
