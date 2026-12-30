@@ -432,6 +432,7 @@ async function svgToCanvas(): Promise<HTMLCanvasElement> {
               size={qrSize}
               level={errorLevel}
               imageSettings={imageSettings}
+              marginSize={2}
             />
           </div>
           <div className="controls downloadBtns">
