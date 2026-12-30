@@ -4,6 +4,7 @@ import qrcode from 'qrcode-generator';
 import './App.css';
 
 type ContentType = 'text' | 'wifi' | 'email' | 'sms' | 'phone';
+type ErrorLevel = 'L' | 'M' | 'Q' | 'H';
 
 const contentTabs: { key: ContentType, label: string }[] = [
   { key: 'text', label: "Text/URL" },
@@ -13,13 +14,21 @@ const contentTabs: { key: ContentType, label: string }[] = [
   { key: 'phone', label: "Phone" },
 ];
 
-function escapeWifi(str: string){
+const colorPresets = [
+  { name: 'Classic', fg: '#000000', bg: '#ffffff' },
+  { name: 'Inverted', fg: '#ffffff', bg: '#000000' },
+  { name: 'Cream', fg: '#1a1a1a', bg: '#f5f5dc' },
+  { name: 'Blue', fg: '#0f4c81', bg: '#ffffff' },
+  { name: 'Accent', fg: '#4f8cff', bg: '#1a1a1a' },
+];
+function escapeWifi(str: string) {
   return str.replace(/([\\;,":])/g, '\\$1');
 }
 
 
 function App() {
 
+  const qrCodeRef = useRef<SVGSVGElement>(null);
 
   // content state below
   const [contentType, setContentType] = useState<ContentType>("text");
@@ -35,21 +44,25 @@ function App() {
   const [phoneNumber, setPhoneNumber] = useState("");
 
 
-
-  const qrCodeRef = useRef<SVGSVGElement>(null);
+  // appearance state below
+  const [fgColor, setFgColor] = useState("#000000");
+  const [bgColor, setBgColor] = useState("#ffffff");
   const [value, setValue] = useState("qr-code-tool");
   const [qrSize, setQRSize] = useState(200); // range should be 200 to 400
+  const [errorLevel, setErrorLevel] = useState<ErrorLevel>('L')
   const [logo, setLogo] = useState<string | null>(null);
+  const [logoSize, setLogoSize] = useState(20);
 
 
-  const qrValue = useMemo(()=>{
-    switch(contentType){
+
+  const qrValue = useMemo(() => {
+    switch (contentType) {
       case 'wifi':
         return `WIFI:T:${wifiEncryption};S:${escapeWifi(wifiSsid)};P:${escapeWifi(wifiPassword)};${wifiHidden ? 'H:true;' : ''};`;
       case 'email':
         const params = new URLSearchParams();
-        if(emailSubject) params.set('subject', emailSubject);
-        if(emailBody) params.set('body', emailBody);
+        if (emailSubject) params.set('subject', emailSubject);
+        if (emailBody) params.set('body', emailBody);
         const query = params.toString();
         return `mailto:${emailTo}${query ? '?' + query : ""}`;
       case 'sms':
@@ -60,7 +73,7 @@ function App() {
         return value;
     }
   }, [contentType, value, wifiSsid, wifiPassword, wifiEncryption, wifiHidden, emailTo, emailSubject, emailBody, smsNumber, phoneNumber]);
-  
+
 
 
   function handleSizeChange(e: ChangeEvent<HTMLInputElement>) {
@@ -138,8 +151,8 @@ function App() {
     img.src = url;
   }
   function downloadASCII() {
-    const qr = qrcode(0, 'L');
-    qr.addData(value);
+    const qr = qrcode(0, errorLevel);
+    qr.addData(qrValue);
     qr.make();
 
     const count = qr.getModuleCount();
@@ -181,8 +194,8 @@ function App() {
   const imageSettings = logo
     ? {
       src: logo,
-      height: qrSize * 0.2,
-      width: qrSize * 0.2,
+      height: (qrSize * logoSize) / 100,
+      width: (qrSize * logoSize) / 100,
       excavate: true,
     }
     : undefined;
@@ -297,7 +310,40 @@ function App() {
                 </>
               )}
             </div>
-            
+            <div className="section">
+              <h2 className="section-title">Appearance</h2>
+
+              <div className="color-presets">
+                {colorPresets.map((p) => (
+                  <button key={p.name} type='button' className="color-preset" title={p.name} style={{ background: `linear-gradient(135deg, ${p.fg} 50%, ${p.bg} 50%)` }} onClick={() => { setFgColor(p.fg); setBgColor(p.bg); }}/>
+                ))}
+              </div>
+              <div className="input-row">
+                <div className="input-controls">
+                  <label htmlFor="fg-color">Foreground</label>
+                  <div className="color-input">
+                    <input type="color" id='fg-color' value={fgColor} onChange={(e) => { setFgColor(e.target.value) }} />
+                    <span>{fgColor}</span>
+                  </div>
+                </div>
+                <div className="input-controls">
+                  <label htmlFor="bg-color">Background</label>
+                  <div className="color-input">
+                    <input type="color" id='bg-color' value={bgColor} onChange={(e) => { setBgColor(e.target.value) }} />
+                    <span>{bgColor}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="input-controls">
+              <label htmlFor="error-level">Error correction (higher = more logo tolerance)</label>
+              <select id="error-level" className='qr-code-input-value' value={errorLevel} onChange={(e) => setErrorLevel(e.target.value as ErrorLevel)}>
+                <option value="L">L — Low (~7%)</option>
+                <option value="M">M — Medium (~15%)</option>
+                <option value="Q">Q — Quartile (~25%)</option>
+                <option value="H">H — High (~30%)</option>
+              </select>
+            </div>
             <div className="input-controls">
               <label htmlFor="qr-code-size">Size: {qrSize}px</label>
               <input type="range" id='qr-code-size' min={200} max={400} step={5} value={qrSize} onChange={handleSizeChange} />
@@ -319,10 +365,11 @@ function App() {
             <div className='realqrcode'>
               <QRCodeSVG
                 ref={qrCodeRef}
-                value={value}
+                value={qrValue}
                 bgColor="#ffffff"
                 fgColor="#000000"
                 size={qrSize}
+                level={errorLevel}
                 imageSettings={imageSettings}
               />
             </div>
