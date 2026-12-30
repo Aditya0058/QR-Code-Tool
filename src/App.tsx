@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import qrcode from 'qrcode-generator';
 import './App.css';
@@ -13,6 +13,9 @@ const contentTabs: { key: ContentType, label: string }[] = [
   { key: 'phone', label: "Phone" },
 ];
 
+function escapeWifi(str: string){
+  return str.replace(/([\\;,":])/g, '\\$1');
+}
 
 
 function App() {
@@ -37,6 +40,28 @@ function App() {
   const [value, setValue] = useState("qr-code-tool");
   const [qrSize, setQRSize] = useState(200); // range should be 200 to 400
   const [logo, setLogo] = useState<string | null>(null);
+
+
+  const qrValue = useMemo(()=>{
+    switch(contentType){
+      case 'wifi':
+        return `WIFI:T:${wifiEncryption};S:${escapeWifi(wifiSsid)};P:${escapeWifi(wifiPassword)};${wifiHidden ? 'H:true;' : ''};`;
+      case 'email':
+        const params = new URLSearchParams();
+        if(emailSubject) params.set('subject', emailSubject);
+        if(emailBody) params.set('body', emailBody);
+        const query = params.toString();
+        return `mailto:${emailTo}${query ? '?' + query : ""}`;
+      case 'sms':
+        return `SMSTO:${smsNumber}:${smsMessage}`;
+      case 'phone':
+        return `tel:${phoneNumber}`;
+      default:
+        return value;
+    }
+  }, [contentType, value, wifiSsid, wifiPassword, wifiEncryption, wifiHidden, emailTo, emailSubject, emailBody, smsNumber, phoneNumber]);
+  
+
 
   function handleSizeChange(e: ChangeEvent<HTMLInputElement>) {
     setQRSize(Number(e.target.value));
