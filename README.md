@@ -1,75 +1,65 @@
-# React + TypeScript + Vite
+# QR-Code Generator
+It helps to encode data in qr code and download it in different format.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-Currently, two official plugins are available:
+## Features
+- You can encode multiple content types
+  - Text/URL 
+  - WiFi
+  - Email (with recipient subject, body)
+  - SMS 
+  - Phone
+- Can edit appearance 
+  - Color presets are present for (foreground and background)
+  - you can use custom colors too
+- Adjustable size for QR code from 200 px to 400 px
+- Error Correction levels (higher level helps qr code to work properly even when logo size)
+- You can put your custom logo in qr code and even adjust its size
+- There is live preview of qr code
+- You can download your  qr code in multiple formats
+  - PNG
+  - JPG
+  - SVG
+  - ASCII art (yes! using unicode block characters)
+- You can copy the QR code image to clipboard or copy the raw encoded data.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## React Compiler
+## How it works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. It uses lightweight react library 'qrcode.react'
+2. It shows QR Code in svg format
+3. The downloading part for SVG is easy cuz it directly downloads by creating download link
+4. The JPG and PNG format is not straightforward 
+  first it draws that svg on canvas and then downloads the JPG and PNG format of that canvas
+5. The ascii format just uses monospace character at dark part of the qr code and quiet spaces where there is no black color in qr code
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+6. LOGO in QR CODE  - This feature is provided by library of qr.react so this tool just handles the part of using that function from library to put your logo in qr code.
+## Project structure
+``` 
+src/
+├── App.tsx        # Main component
+├── App.css        # Styling
+└── main.tsx       # React entry point
 
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Tips to use 
+- Increase error correction before adding a logo.
+- ASCII export is gret for using qr codes in terminals or code comments 
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Installation
+Prerquisites 
+- Node.js 
+- npm
 
+Installation 
+
+```
+git clone https://github.com/Aditya0058/QR-Code-Tool.git
+cd QR-Code-Tool
+
+npm install
+
+npm run dev
 ```
